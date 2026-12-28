@@ -7,13 +7,13 @@ float h(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fra
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.3+3.)*.15;}
 vec3 pal(float x){
-  vec3 c=vec3(0.039,0.165,0.129);
-  c=mix(c,vec3(0.059,0.271,0.212),smoothstep(.12,.30,x));
-  c=mix(c,vec3(0.114,0.420,0.314),smoothstep(.28,.42,x));
-  c=mix(c,vec3(0.184,0.478,0.329),smoothstep(.42,.54,x));
-  c=mix(c,vec3(0.451,0.502,0.227),smoothstep(.54,.66,x));
-  c=mix(c,vec3(0.804,0.733,0.369),smoothstep(.66,.79,x));
-  c=mix(c,vec3(0.961,0.906,0.690),smoothstep(.80,.93,x));
+  vec3 c=vec3(0.055,0.090,0.090);
+  c=mix(c,vec3(0.086,0.137,0.137),smoothstep(.12,.30,x));
+  c=mix(c,vec3(0.114,0.196,0.196),smoothstep(.28,.42,x));
+  c=mix(c,vec3(0.149,0.271,0.275),smoothstep(.42,.54,x));
+  c=mix(c,vec3(0.184,0.341,0.349),smoothstep(.54,.66,x));
+  c=mix(c,vec3(0.216,0.404,0.412),smoothstep(.66,.79,x));
+  c=mix(c,vec3(0.878,0.918,0.914),smoothstep(.80,.93,x));
   return c;}
 void main(){
   vec2 u=gl_FragCoord.xy/R;float a=R.x/R.y;vec2 q=vec2(u.x*a,u.y);
