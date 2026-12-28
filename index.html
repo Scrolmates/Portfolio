@@ -301,18 +301,28 @@ const phones=item('sound',-1.75,1.45,-.2,g=>{const d=M(cream,.5),p=M(brass,.6);
 
 const corners=b=>[0,1,2,3,4,5,6,7].map(i=>new T.Vector3(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z));
 // a video thumbnail that comes apart into its layers and snaps back together
-const thumb=item('design',1.6,1.45,.06,g=>{const all=new T.Group(),layers=[],layer=y=>{const o=new T.Group();o.userData.y=y;all.add(o);layers.push(o);return o},flat=(o,w,h,W,H,d,x,z)=>{const t=tex(W,H,d,2);t.alphaTest=.5;const p=add(o,new T.PlaneGeometry(w,h),t,x,0,z,-Math.PI/2);return p};g.add(all);
+const thumb=item('design',1.75,1.45,.06,g=>{const all=new T.Group(),layers=[],layer=y=>{const o=new T.Group();o.userData.y=y;all.add(o);layers.push(o);return o},flat=(o,w,h,W,H,d,x,z)=>{const t=tex(W,H,d,2);t.alphaTest=.5;const p=add(o,new T.PlaneGeometry(w,h),t,x,0,z,-Math.PI/2);return p};g.add(all);
   const base=layer(0);add(base,slab(2.56,1.56,.05,.07),M(cream));add(base,slab(2.44,1.44,.02,.04),M(deep,.7),0,.045);
   add(layer(.075),new T.CylinderGeometry(.6,.6,.03,90),M(hi,.6),.62);
-  const ph=layer(.1);ph.rotation.y=-.2;add(ph,slab(.64,1.16,.06,.1),M(ink,.4),.6,0,.12);add(ph,slab(.56,1.06,.02,.07),M(brass,.5),.6,.05,.12);
-  const tri=new T.Shape();tri.moveTo(-.1,-.14);tri.lineTo(-.1,.14);tri.lineTo(.15,0);const tg=new T.ExtrudeGeometry(tri,{depth:.03,bevelEnabled:false});tg.rotateX(-Math.PI/2);add(ph,tg,M(play),.6,.065,.12);
+  const tri=new T.Shape();tri.moveTo(-.2,-.29);tri.lineTo(-.2,.29);tri.lineTo(.32,0);const tg=new T.ExtrudeGeometry(tri,{depth:.05,bevelEnabled:true,bevelSize:.03,bevelThickness:.012,bevelSegments:4});tg.rotateX(-Math.PI/2);add(layer(.105),tg,M(ink,.5),.62);
   flat(layer(.085),1.2,1,480,400,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle=cream;x.font='400 172px Young Serif';x.fillText('Look',20,170);x.fillText('here',20,345)},-.55,0);
   const fr=layer(.11),fm=M(play,.5),fw=1.2,fh=.98;[-1,1].forEach(i=>{add(fr,Bx(fw,.012,.014),fm,-.56,0,i*fh/2);add(fr,Bx(.014,.012,fh),fm,-.56+i*fw/2,0,0);[-1,1].forEach(j=>add(fr,Bx(.075,.02,.075),fm,-.56+i*fw/2,0,j*fh/2))});
   const ar=new T.Shape();[[0,0],[0,-.42],[.1,-.33],[.17,-.48],[.24,-.45],[.17,-.3],[.3,-.3]].forEach(([x,y],i)=>i?ar.lineTo(x,y):ar.moveTo(x,y));const ag=new T.ExtrudeGeometry(ar,{depth:.05,bevelEnabled:true,bevelSize:.012,bevelThickness:.012});ag.rotateX(-Math.PI/2);const cur=layer(.13);add(cur,ag,M(play,.4),.05,0,.5);
-  const open=e=>{all.rotation.set(-.25*e,0,.3*e);layers.forEach((o,i)=>o.position.y=o.userData.y+e*i*.23);cur.position.x=.42*e;cur.position.z=.3*e};let k=0;
+  // the tool bar: select, pen, type, shapes and the two colours; one tool is always switched on
+  const bar=layer(0);add(bar,slab(.46,1.56,.09,.08),M(ink,.5),-1.6);
+  const tools=(x,W,H,n=2)=>{x.fillStyle=ink;x.fillRect(0,0,W,H);for(let i=0;i<5;i++){const y=60+i*114,c=i===n?ink:cream;if(i===n){x.fillStyle=hi;x.beginPath();x.roundRect(14,y-48,W-28,96,18);x.fill()}
+    x.save();x.translate(W/2,y);x.fillStyle=x.strokeStyle=c;x.lineWidth=7;x.lineJoin='round';x.beginPath();
+    if(i===0){[[-18,-32],[-18,26],[-4,13],[7,36],[18,31],[8,9],[27,8]].forEach(p=>x.lineTo(...p));x.fill()}
+    else if(i===1){x.moveTo(0,-36);x.quadraticCurveTo(27,-6,15,20);x.lineTo(-15,20);x.quadraticCurveTo(-27,-6,0,-36);x.fill();x.fillRect(-15,26,30,10);x.fillStyle=x.strokeStyle=i===n?hi:ink;x.lineWidth=4;x.beginPath();x.moveTo(0,-36);x.lineTo(0,0);x.stroke();x.beginPath();x.arc(0,3,6,0,7);x.fill()}
+    else if(i===2){x.fillRect(-28,-32,56,12);x.fillRect(-6,-32,12,64);x.fillRect(-15,24,30,9)}
+    else if(i===3){x.strokeRect(-30,-30,38,38);x.arc(12,12,21,0,7);x.fill()}
+    else{x.fillStyle=cream;x.fillRect(-8,-8,40,40);x.fillStyle=ink;x.fillRect(-36,-36,48,48);x.fillStyle=deep;x.fillRect(-32,-32,40,40);x.lineWidth=4;x.strokeStyle=cream;x.strokeRect(-32,-32,40,40)}
+    x.restore()}};
+  const tm=tex(160,576,tools,2),tp=new T.Mesh(new T.PlaneGeometry(.4,1.44),tm);tp.rotation.x=-Math.PI/2;tp.position.set(-1.6,.096,0);tp.receiveShadow=true;bar.add(tp);let tool=2;const use=n=>{if(n===tool)return;tool=n;tools(tm.map.image.getContext('2d'),160,576,n);tm.map.needsUpdate=true};
+  const open=e=>{all.rotation.set(-.3*e,0,-.06*e);layers.forEach((o,i)=>o.position.y=o.userData.y+(o===bar?0:e*i*.23));cur.position.x=.42*e;cur.position.z=.3*e};let k=0;
   // measured while open, so that the open layers also stay inside the picture
   open(1);g.updateMatrixWorld(true);g.userData.p=[];layers.forEach(o=>o.children.forEach(c=>{c.geometry.computeBoundingBox();g.userData.p.push(...corners(c.geometry.boundingBox).map(v=>v.applyMatrix4(c.matrixWorld)))}));open(0);
-  g.userData.play=(t,on,dt)=>{const to=on&&t>.25&&(t-.25)%3.8<2.3?1:0;k+=(to-k)*Math.min(1,dt*(to?4:8));if(Math.abs(to-k)<.002)k=to;open(k);return on||k>0}});
+  g.userData.play=(t,on,dt)=>{const to=on&&t>.25&&(t-.25)%3.8<2.3?1:0;k+=(to-k)*Math.min(1,dt*(to?4:8));if(Math.abs(to-k)<.002)k=to;open(k);use(on?[2,3,0,1][Math.floor(t/.95)%4]:2);return on||k>0}});
 // drawn finer than the screen, and finer again when someone zooms in
 let dirty=true;const size=()=>{const w=box.clientWidth,h=box.clientHeight,z=window.visualViewport?.scale||1;dirty=true;R.setPixelRatio(Math.min(Math.max(2,devicePixelRatio)*z,6,Math.sqrt(14e6/(w*h))));R.setSize(w,h,false);C.aspect=w/h;const d=Math.max(8.6,(C.aspect<1.2?12.9:11.6)/Math.min(C.aspect,1.35));C.position.set(-.3,d*.86,d*.55);C.lookAt(-.3,0,.2);C.updateProjectionMatrix()};size();new ResizeObserver(size).observe(box);let zt;const later=()=>{clearTimeout(zt);zt=setTimeout(size,160)};addEventListener('resize',later);window.visualViewport?.addEventListener('resize',later);
 const ray=new T.Raycaster(),m=new T.Vector2();let px=0,py=0;
